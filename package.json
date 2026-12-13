@@ -1,0 +1,13 @@
+{
+  "name": "jumper-cables",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-worker.mjs",
+    "test": "npm run build && node --test scripts/release.test.mjs",
+    "deploy": "npm run build && cf deploy --prebuilt && npm run verify:live",
+    "verify:live": "node scripts/release.mjs verify"
+  }
+}
