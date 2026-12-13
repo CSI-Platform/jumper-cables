@@ -1,6 +1,8 @@
 {
   // Serves public/ as a static site. No server code runs.
   "name": "jc",
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public" },
   "routes": [{ "pattern": "jc.csi.run/*", "zone_name": "csi.run" }]

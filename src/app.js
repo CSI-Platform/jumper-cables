@@ -22,6 +22,7 @@
   // Persist configuration, never literal credentials (including legacy aliases).
   function withoutSecrets(state) {
     var clean = clone(state);
+    if (!["linux", "mac", "win"].includes(clean.os)) clean.os = "linux";
     ["--api-key", "-hft", "--hf-token"].forEach(function (k) { delete clean.opts[k]; });
     return clean;
   }
@@ -383,22 +384,26 @@
     S = start(); seen = null; render();
   });
   $("test").addEventListener("click", function () {
-    var st = $("statusText"), base = "http://127.0.0.1:" + port();
+    var st = $("statusText"), requestedPort = port();
+    if (!validPort(requestedPort)) return;
+    var base = "http://127.0.0.1:" + requestedPort;
     st.className = ""; st.textContent = "Checking " + base;
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 3500) : null;
-    fetch(base + "/health", ctl ? { signal: ctl.signal } : {}).then(function (r) {
+    var opts = { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store" };
+    if (ctl) opts.signal = ctl.signal;
+    fetch(base + "/health", opts).then(function (r) {
       if (timer) clearTimeout(timer);
       if (!r.ok) { throw new Error("status " + r.status); }
-      st.className = "good"; st.textContent = "Live on port " + port();
-      return fetch(base + "/props").then(function (x) { return x.json(); }).then(function (d) {
+      st.className = "good"; st.textContent = "Live on port " + requestedPort;
+      return fetch(base + "/props", opts).then(function (x) { return x.json(); }).then(function (d) {
         var g = d.default_generation_settings || {}, name = d.model_alias || "";
-        st.textContent = "Live on port " + port() + (name ? ": " + name : "") + (g.n_ctx ? ", context " + Number(g.n_ctx).toLocaleString() + " tokens" : "");
+        st.textContent = "Live on port " + requestedPort + (name ? ": " + name : "") + (g.n_ctx ? ", context " + Number(g.n_ctx).toLocaleString() + " tokens" : "");
       }).catch(function () { /* health already passed */ });
     }).catch(function () {
       if (timer) clearTimeout(timer);
       st.className = "fail";
-      st.textContent = "No answer on port " + port() + ". Check that the server is running, then try again. Browsers and --cors-origins can also block this check, so Open web UI is the surest test.";
+      st.textContent = "No answer on port " + requestedPort + ". Check that the server is running, then try again. Browsers and --cors-origins can also block this check, so Open web UI is the surest test.";
     });
   });
 

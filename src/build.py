@@ -8,6 +8,8 @@ Stops with an error if any flag in the help output has no explanation, so the pa
 To update for a new llama.cpp build: llama-server --help > src/llama-server-help.txt, run this, and add what it reports.
 """
 import argparse
+import base64
+import hashlib
 import html
 import json
 import re
@@ -139,7 +141,8 @@ def control(o, meta):
     if takes:
         slug = re.sub(r"[^a-z0-9]+", "-", k.lower()).strip("-")
         label = esc(f"Value for {primary(o)}")
-        inp = f'<input type="text" id="v-{slug}" aria-label="{label}" placeholder="{esc(value)}" spellcheck="false" autocomplete="off">'
+        kind = "password" if k in {"--api-key", "-hft", "--hf-token"} else "text"
+        inp = f'<input type="{kind}" id="v-{slug}" aria-label="{label}" placeholder="{esc(value)}" spellcheck="false" autocomplete="off">'
     negbtn = f'<button type="button" class="btn negb">Add {esc(neg)}</button>' if neg else ""
     return f'<div class="ctl" {attrs}>{inp}<button type="button" class="btn add">Add</button>{negbtn}</div>'
 
@@ -169,11 +172,57 @@ def private_blocks(p):
             f'<div class="group"><h2>Context sizes tried on your machine</h2><p class="help">{esc(p["machine"])}. GPU memory is total use, including your desktop.</p><div class="tablewrap"><table><thead><tr><th>Context</th><th>How it was set</th><th>Result</th><th>GPU memory</th></tr></thead><tbody>{mea}</tbody></table></div></div>')
 
 
+def discovery(private):
+    if private:
+        return '<meta name="robots" content="noindex,nofollow,noarchive">'
+    url = "https://jc.csi.run/"
+    desc = "Configure a local llama.cpp server in your browser. Choose a model, compare presets and copy a command for Linux, macOS or Windows."
+    data = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Jumper Cables",
+            "url": url, "description": desc, "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any", "isAccessibleForFree": True}
+    return f'''<link rel="canonical" href="{url}">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jumper Cables | llama.cpp Command Builder">
+<meta property="og:description" content="{desc}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{json.dumps(data)}</script>'''
+
+
+def public_files(directory, page):
+    def digest(tag):
+        content = re.search(f"<{tag}>(.*?)</{tag}>", page, flags=re.S).group(1)
+        return base64.b64encode(hashlib.sha256(content.encode()).digest()).decode()
+
+    headers = f'''/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'sha256-{digest("script")}' https://static.cloudflareinsights.com; style-src 'sha256-{digest("style")}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com http://127.0.0.1:*/health http://127.0.0.1:*/props
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), display-capture=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+'''
+    sitemap = '''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://jc.csi.run/</loc></url>
+</urlset>
+'''
+    (directory / "_headers").write_bytes(headers.encode())
+    (directory / "robots.txt").write_bytes(b"Sitemap: https://jc.csi.run/sitemap.xml\n")
+    (directory / "sitemap.xml").write_bytes(sitemap.encode())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", type=Path, help="private JSON profile, kept outside this repo")
     ap.add_argument("--out", type=Path, default=SRC.parent / "public" / "index.html")
     a = ap.parse_args()
+    public = (SRC.parent / "public").resolve()
+    if a.profile is not None and public in a.out.resolve().parents:
+        ap.error("Private profiles require --out outside the public directory.")
 
     opts = parse(SRC / "llama-server-help.txt")
     options = json.loads((SRC / "options.json").read_text())
@@ -220,7 +269,7 @@ def main():
     page = (SRC / "template.html").read_text()
     page = re.sub(r"<!-- template-preview:start -->.*?<!-- template-preview:end -->\n?", "", page, flags=re.S)
     fill = {
-        "%%HERO_NOTE%%": hero,
+        "%%DISCOVERY%%": discovery(a.profile is not None), "%%HERO_NOTE%%": hero,
         "%%PRIVATE_BLOCKS%%": private_blocks(profile) if profile else "",
         "%%GLOSSARY%%": gloss, "%%TOTAL%%": str(len(opts)), "%%FLAGCOUNT%%": str(flagcount), "%%START_COUNT%%": str(counts["S"]),
         "%%N_S%%": str(counts["S"]), "%%N_U%%": str(counts["U"]), "%%NAV%%": "".join(nav), "%%SECTIONS%%": "".join(sections),
@@ -239,11 +288,12 @@ def main():
     page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(page)
+    a.out.write_bytes(page.encode("utf-8"))
     public_page = (SRC.parent / "public" / "index.html").resolve()
     if a.profile is None and a.out.resolve() == public_page:
         llms = public_page.parent / "llms.txt"
-        llms.write_text(engine.llms_text())
+        public_files(public, page)
+        llms.write_bytes(engine.llms_text().encode("utf-8"))
         print(f"{llms}: {llms.stat().st_size} bytes")
 
     absent = [t for o in opts for t in o["tokens"] if f"<code>{esc(t)}</code>" not in page]

@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 .wrangler/
+.cloudflare/
+.env
+.env.*
+.dev.vars.*
 node_modules/
 .dev.vars
 profile*.json

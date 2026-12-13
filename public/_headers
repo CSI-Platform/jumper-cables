@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'sha256-z3SEgUDgKOOH4/9heK8FcjS9vUe4/r5E1cax7S/yj4k=' https://static.cloudflareinsights.com; style-src 'sha256-rYjASh6XX2t7BeA6VIyTl1BPsb8KZARuvIATZiBVG5s=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com http://127.0.0.1:*/health http://127.0.0.1:*/props
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), display-capture=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin

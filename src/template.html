@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jumper Cables</title>
+<title>Jumper Cables | llama.cpp Command Builder</title>
+%%DISCOVERY%%
 <!-- template-preview:start -->
 <script>location.replace(new URL("../public/index.html", location.href).href);</script>
 <!-- template-preview:end -->
@@ -13,6 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.icons {position:absolute}
+.sizing {display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.sizing > div {flex:1 1 120px;max-width:200px}
 /* Layout: a sidebar to find things, a middle column to choose, and a terminal column that always shows the result. */
 :root {
   --page: #f7f8f9; --side: #eff1f3; --field: #ffffff; --step: #e8ebee;
@@ -275,7 +279,7 @@ td code { white-space: nowrap; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" class="icons" aria-hidden="true">
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -407,9 +411,9 @@ td code { white-space: nowrap; }
           </div>
           <div class="setting"><span class="lbl">Will it fit?</span>
             <div class="ctrl">
-              <div style="display:flex;flex-wrap:wrap;gap:12px;width:100%">
-                <div style="flex:1 1 120px;max-width:200px"><label class="help" for="vram">GPU memory, GB</label><input id="vram" type="number" min="0" step="1" placeholder="6" inputmode="decimal"></div>
-                <div style="flex:1 1 120px;max-width:200px"><label class="help" for="size">Model file, GB</label><input id="size" type="number" min="0" step="0.1" placeholder="1.6" inputmode="decimal"></div>
+              <div class="sizing">
+                <div class="sizing-field"><label class="help" for="vram">GPU memory, GB</label><input id="vram" type="number" min="0" step="1" placeholder="6" inputmode="decimal"></div>
+                <div class="sizing-field"><label class="help" for="size">Model file, GB</label><input id="size" type="number" min="0" step="0.1" placeholder="1.6" inputmode="decimal"></div>
               </div>
               <div class="meter" id="meter" hidden aria-hidden="true"><i id="mModel"></i><i id="mMargin"></i><i id="mFree"></i><b id="mLimit" hidden></b></div>
               <p class="fittext" id="fitText"></p>
@@ -488,7 +492,7 @@ td code { white-space: nowrap; }
     </div>
     <div class="acts">
       <button type="button" class="btn" id="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span id="copyLabel">Copy command</span></button>
-      <a class="btn" id="open" href="http://127.0.0.1:8080/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Open web UI</a>
+      <a class="btn" id="open" href="http://127.0.0.1:8080/" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Open web UI</a>
       <button type="button" class="btn" id="test">Test connection</button>
       <div class="minor">
         <label><input id="oneLine" type="checkbox">One line</label>

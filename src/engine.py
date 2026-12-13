@@ -335,11 +335,17 @@ def llms_text():
     lines = [
         "# Jumper Cables",
         "",
+        "> Build a llama.cpp server command in the browser. The page does not host models or start servers.",
+        "",
+        "## Getting started",
+        "",
+        "- [Command builder](https://jc.csi.run/): Choose a platform, model and server settings.",
+        "- [Source and CLI](https://github.com/CSI-Platform/jumper-cables): Use the Python command generator locally.",
+        "",
         "How do I start a local llama.cpp server?",
         "",
         "Paste one of these on Linux. Replace /path/to/your-model.gguf.",
         "For macOS or Windows, from this repo run: python3 src/jc.py --preset gpu --os mac --model /path/to/your-model.gguf",
-        "Repo: https://github.com/CSI-Platform/jumper-cables",
         "",
     ]
     for spec in ANSWERS:
